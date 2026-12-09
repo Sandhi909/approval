@@ -75,19 +75,9 @@ SEED_DEMO_DATA=true php artisan db:seed
 Di PowerShell: `$env:SEED_DEMO_DATA='true'; php artisan db:seed; Remove-Item Env:\SEED_DEMO_DATA`.
 Atau set `SEED_DEMO_DATA=true` di `.env` lalu jalankan `php artisan db:seed`. Seed demo otomatis dilewati jika sudah ada data pengajuan, jadi tidak menduplikasi.
 
-## Akun Demo
+## Akun Demo (Opsional)
 
-Hanya dibuat jika `SEED_DEMO_DATA=true`. Semua akun demo menggunakan password **`password`**.
-
-| Peran | Email |
-|---|---|
-| Administrator | `admin@siap.id` |
-| Requester | `alya@siap.id` |
-| Requester | `fajar@siap.id` |
-| Requester | `nabila@siap.id` |
-| Approver | `dewi@siap.id` |
-| Approver | `bima@siap.id` |
-| Approver | `sandra@siap.id` |
+Hanya dibuat jika `SEED_DEMO_DATA=true`. Akun demo memakai email `@siap.id` dengan password **`password`** — lihat daftar lengkap di `database/seeders/DatabaseSeeder.php`. Jangan aktifkan di production.
 
 Data demo mencakup 20 pengajuan pada seluruh status, lampiran PDF, QR verification, notifikasi, dan audit log.
 

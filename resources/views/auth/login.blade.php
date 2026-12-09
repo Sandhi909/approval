@@ -130,30 +130,6 @@
                         <x-icon name="arrow-right" class="h-4 w-4" />
                     </button>
                 </form>
-
-                <div class="mt-9">
-                    <div class="mb-3 flex items-center gap-3">
-                        <div class="h-px flex-1 bg-[#eef1f7]"></div>
-                        <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Akun demo</span>
-                        <div class="h-px flex-1 bg-[#eef1f7]"></div>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" @click="email = 'admin@siap.id'; password = 'password'" class="group rounded-xl border border-[#e7eaf2] p-2.5 text-left transition hover:border-azure-300 hover:bg-azure-50/50">
-                            <div class="text-[10.5px] font-bold text-slate-700 group-hover:text-brand-900">Admin</div>
-                            <div class="mt-0.5 truncate text-[8.5px] text-slate-400">admin@siap.id</div>
-                        </button>
-                        <button type="button" @click="email = 'alya@siap.id'; password = 'password'" class="group rounded-xl border border-[#e7eaf2] p-2.5 text-left transition hover:border-azure-300 hover:bg-azure-50/50">
-                            <div class="text-[10.5px] font-bold text-slate-700 group-hover:text-brand-900">Requester</div>
-                            <div class="mt-0.5 truncate text-[8.5px] text-slate-400">alya@siap.id</div>
-                        </button>
-                        <button type="button" @click="email = 'dewi@siap.id'; password = 'password'" class="group rounded-xl border border-[#e7eaf2] p-2.5 text-left transition hover:border-azure-300 hover:bg-azure-50/50">
-                            <div class="text-[10.5px] font-bold text-slate-700 group-hover:text-brand-900">Approver</div>
-                            <div class="mt-0.5 truncate text-[8.5px] text-slate-400">dewi@siap.id</div>
-                        </button>
-                    </div>
-                    <p class="mt-3 text-center text-[9.5px] text-slate-400">Password semua akun demo: <span class="font-semibold text-slate-500">password</span></p>
-                </div>
             </div>
         </div>
     </div>
