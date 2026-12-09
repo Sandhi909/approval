@@ -27,18 +27,43 @@ class DatabaseSeeder extends Seeder
 
     private array $categories = [];
 
+    /**
+     * Seed production-safe master data by default. Demo transactions,
+     * attachments, and demo users only run when SEED_DEMO_DATA=true.
+     */
     public function run(): void
     {
+        if (filter_var(env('SEED_DEMO_DATA', false), FILTER_VALIDATE_BOOLEAN)) {
+            $this->seedDemoData();
+
+            return;
+        }
+
+        $this->seedProductionData();
+    }
+
+    private function seedProductionData(): void
+    {
+        $this->call(QrTemplateAndPrinterProfileSeeder::class);
+
+        $this->seedSettings(demo: false);
+        $roles = $this->seedRoles();
+        $this->seedDepartments();
+        $this->seedPositions();
+        $this->seedCategories();
+        $this->seedAdmin($roles);
+
+        $this->command?->info('Seed data master selesai. Admin: '.$this->adminEmail());
+        $this->command?->line('Data demo tidak dibuat. Untuk data demo, jalankan: SEED_DEMO_DATA=true php artisan db:seed');
+    }
+
+    private function seedDemoData(): void
+    {
+        $this->call(QrTemplateAndPrinterProfileSeeder::class);
+
         Storage::disk('local')->deleteDirectory('approval-attachments');
 
-        Setting::put('organization_name', 'PT Nusantara Cakrawala', 'organization');
-        Setting::put('organization_short_name', 'Nusantara', 'organization');
-        Setting::put('organization_address', 'Jl. Jenderal Sudirman Kav. 52-53, Jakarta Selatan 12190', 'organization');
-        Setting::put('organization_email', 'corporate@nusantara.co.id', 'organization');
-        Setting::put('organization_phone', '+62 21 5140 2200', 'organization');
-        Setting::put('verification_note', 'Dokumen ini telah mendapatkan persetujuan melalui sistem SIAP.', 'organization');
-        Setting::put('proof_disclaimer', 'Dokumen ini merupakan bukti persetujuan elektronik internal. QR Code berfungsi sebagai sarana verifikasi dan bukan merupakan tanda tangan elektronik tersertifikasi.', 'documents');
-
+        $this->seedSettings(demo: true);
         $roles = $this->seedRoles();
         $departments = $this->seedDepartments();
         $positions = $this->seedPositions();
@@ -63,42 +88,108 @@ class DatabaseSeeder extends Seeder
         );
     }
 
+    private function seedSettings(bool $demo): void
+    {
+        $organization = $demo
+            ? [
+                'name' => 'PT Nusantara Cakrawala',
+                'short_name' => 'Nusantara',
+                'address' => 'Jl. Jenderal Sudirman Kav. 52-53, Jakarta Selatan 12190',
+                'email' => 'corporate@nusantara.co.id',
+                'phone' => '+62 21 5140 2200',
+            ]
+            : [
+                'name' => (string) env('ORGANIZATION_NAME', 'Nama Organisasi'),
+                'short_name' => (string) env('ORGANIZATION_SHORT_NAME', 'Organisasi'),
+                'address' => (string) env('ORGANIZATION_ADDRESS', ''),
+                'email' => (string) env('ORGANIZATION_EMAIL', ''),
+                'phone' => (string) env('ORGANIZATION_PHONE', ''),
+            ];
+
+        Setting::put('organization_name', $organization['name'], 'organization');
+        Setting::put('organization_short_name', $organization['short_name'], 'organization');
+        Setting::put('organization_address', $organization['address'], 'organization');
+        Setting::put('organization_email', $organization['email'], 'organization');
+        Setting::put('organization_phone', $organization['phone'], 'organization');
+        Setting::put('verification_note', 'Dokumen ini telah mendapatkan persetujuan melalui sistem SIAP.', 'organization');
+        Setting::put('proof_disclaimer', 'Dokumen ini merupakan bukti persetujuan elektronik internal. QR Code berfungsi sebagai sarana verifikasi dan bukan merupakan tanda tangan elektronik tersertifikasi.', 'documents');
+    }
+
+    private function seedAdmin(array $roles): void
+    {
+        $email = $this->adminEmail();
+        $password = (string) (env('ADMIN_PASSWORD') ?: 'password');
+
+        $admin = User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => (string) env('ADMIN_NAME', 'Administrator'),
+                'password' => Hash::make($password),
+                'role_id' => $roles['admin']->id,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        if (! $admin->wasRecentlyCreated) {
+            $admin->forceFill([
+                'role_id' => $roles['admin']->id,
+                'is_active' => true,
+            ])->save();
+        }
+
+        if ($password === 'password') {
+            $this->command?->warn('ADMIN_PASSWORD belum diatur. Segera ubah password admin setelah login pertama.');
+        }
+    }
+
+    private function adminEmail(): string
+    {
+        return (string) env('ADMIN_EMAIL', 'admin@siap.id');
+    }
+
     private function seedRoles(): array
     {
         return [
-            'admin' => Role::create([
-                'name' => 'Administrator',
-                'slug' => 'admin',
-                'description' => 'Akses penuh untuk mengelola sistem, pengguna, dan seluruh data persetujuan.',
-                'permissions' => array_keys(Role::PERMISSIONS),
-                'is_system' => true,
-            ]),
-            'requester' => Role::create([
-                'name' => 'Requester',
-                'slug' => 'requester',
-                'description' => 'Membuat dan memantau pengajuan persetujuan dokumen.',
-                'permissions' => [
-                    'create-request',
-                    'view-own-request',
-                    'cancel-request',
-                    'download-proof',
-                ],
-                'is_system' => true,
-            ]),
-            'approver' => Role::create([
-                'name' => 'Approver',
-                'slug' => 'approver',
-                'description' => 'Memeriksa, menyetujui, atau menolak pengajuan yang ditujukan kepadanya.',
-                'permissions' => [
-                    'view-assigned-request',
-                    'approve-request',
-                    'reject-request',
-                    'download-proof',
-                    'view-own-request',
-                    'cancel-request',
-                ],
-                'is_system' => true,
-            ]),
+            'admin' => Role::updateOrCreate(
+                ['slug' => 'admin'],
+                [
+                    'name' => 'Administrator',
+                    'description' => 'Akses penuh untuk mengelola sistem, pengguna, dan seluruh data persetujuan.',
+                    'permissions' => array_keys(Role::PERMISSIONS),
+                    'is_system' => true,
+                ]
+            ),
+            'requester' => Role::updateOrCreate(
+                ['slug' => 'requester'],
+                [
+                    'name' => 'Requester',
+                    'description' => 'Membuat dan memantau pengajuan persetujuan dokumen.',
+                    'permissions' => [
+                        'create-request',
+                        'view-own-request',
+                        'cancel-request',
+                        'download-proof',
+                    ],
+                    'is_system' => true,
+                ]
+            ),
+            'approver' => Role::updateOrCreate(
+                ['slug' => 'approver'],
+                [
+                    'name' => 'Approver',
+                    'description' => 'Memeriksa, menyetujui, atau menolak pengajuan yang ditujukan kepadanya.',
+                    'permissions' => [
+                        'view-assigned-request',
+                        'approve-request',
+                        'reject-request',
+                        'download-proof',
+                        'view-own-request',
+                        'cancel-request',
+                    ],
+                    'is_system' => true,
+                ]
+            ),
         ];
     }
 
@@ -116,7 +207,10 @@ class DatabaseSeeder extends Seeder
 
         $departments = [];
         foreach ($data as $item) {
-            $departments[$item['code']] = Department::create([...$item, 'is_active' => true]);
+            $departments[$item['code']] = Department::updateOrCreate(
+                ['code' => $item['code']],
+                [...$item, 'is_active' => true]
+            );
         }
 
         return $departments;
@@ -141,7 +235,10 @@ class DatabaseSeeder extends Seeder
 
         $positions = [];
         foreach ($data as $item) {
-            $positions[$item['name']] = Position::create([...$item, 'is_active' => true]);
+            $positions[$item['name']] = Position::updateOrCreate(
+                ['name' => $item['name']],
+                [...$item, 'is_active' => true]
+            );
         }
 
         return $positions;
@@ -160,17 +257,19 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($data as $key => [$name, $email, $role, $dept, $position, $phone]) {
-            $this->users[$key] = User::create([
-                'name' => $name,
-                'email' => $email,
-                'password' => Hash::make('password'),
-                'role_id' => $roles[$role]->id,
-                'department_id' => $departments[$dept]->id,
-                'position_id' => $positions[$position]->id,
-                'phone' => $phone,
-                'is_active' => true,
-                'last_login_at' => now()->subHours(rand(1, 30)),
-            ]);
+            $this->users[$key] = User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => $name,
+                    'password' => Hash::make('password'),
+                    'role_id' => $roles[$role]->id,
+                    'department_id' => $departments[$dept]->id,
+                    'position_id' => $positions[$position]->id,
+                    'phone' => $phone,
+                    'is_active' => true,
+                    'last_login_at' => now()->subHours(rand(1, 30)),
+                ]
+            );
         }
     }
 
@@ -189,18 +288,26 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($data as $index => [$name, $description]) {
-            $this->categories[$name] = DocumentCategory::create([
-                'name' => $name,
-                'slug' => Str::slug($name),
-                'description' => $description,
-                'is_active' => true,
-                'sort_order' => $index,
-            ]);
+            $this->categories[$name] = DocumentCategory::updateOrCreate(
+                ['name' => $name],
+                [
+                    'slug' => Str::slug($name),
+                    'description' => $description,
+                    'is_active' => true,
+                    'sort_order' => $index,
+                ]
+            );
         }
     }
 
     private function seedRequests(ApprovalService $service, AuditService $audit): void
     {
+        if (ApprovalRequest::query()->exists()) {
+            $this->command?->warn('Data pengajuan sudah ada. Seed demo dilewati agar tidak menduplikasi data.');
+
+            return;
+        }
+
         $requests = [
             ['Pengajuan Anggaran Pelatihan Kepemimpinan Q4 2026', 'alya', 'dewi', 'Pengajuan Anggaran', 48500000, 'FIN/PRG/2026/092', 'approved', 122, 3, 'normal', 'Kebutuhan pengembangan kapasitas manajerial bagi 24 karyawan pada level supervisor dan manager. Anggaran mencakup fasilitator, materi, akomodasi, serta konsumsi selama tiga hari pelaksanaan.'],
             ['Persetujuan Pembayaran Vendor Cloud Infrastructure', 'alya', 'dewi', 'Pengajuan Pembayaran', 72750000, 'FIN/PAY/2026/184', 'approved', 108, 2, 'high', 'Pembayaran invoice bulanan penyedia infrastruktur cloud untuk mendukung aplikasi inti perusahaan. Nilai telah diverifikasi oleh tim Finance sesuai kontrak dan berita acara penerimaan layanan.'],

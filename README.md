@@ -50,7 +50,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Buat database `document_approval`, lalu jalankan migrasi dan data demo:
+Buat database `document_approval`, lalu jalankan migrasi dan data awal:
 
 ```bash
 php artisan migrate:fresh --seed
@@ -62,9 +62,22 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Buka <http://127.0.0.1:8000>.
 
+`migrate:fresh --seed` membuat **data master bersih**: role & permission, departemen, posisi, kategori dokumen, pengaturan organisasi, template QR, profil printer, dan **satu akun admin** dari `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Tidak ada pengajuan, lampiran, atau user demo.
+
+## Data Demo (Opsional)
+
+Untuk mengisi data demo (20 pengajuan pada semua status, user demo, lampiran PDF, QR, notifikasi, audit log):
+
+```bash
+SEED_DEMO_DATA=true php artisan db:seed
+```
+
+Di PowerShell: `$env:SEED_DEMO_DATA='true'; php artisan db:seed; Remove-Item Env:\SEED_DEMO_DATA`.
+Atau set `SEED_DEMO_DATA=true` di `.env` lalu jalankan `php artisan db:seed`. Seed demo otomatis dilewati jika sudah ada data pengajuan, jadi tidak menduplikasi.
+
 ## Akun Demo
 
-Semua akun menggunakan password **`password`**.
+Hanya dibuat jika `SEED_DEMO_DATA=true`. Semua akun demo menggunakan password **`password`**.
 
 | Peran | Email |
 |---|---|
@@ -77,6 +90,37 @@ Semua akun menggunakan password **`password`**.
 | Approver | `sandra@siap.id` |
 
 Data demo mencakup 20 pengajuan pada seluruh status, lampiran PDF, QR verification, notifikasi, dan audit log.
+
+## Checklist Production
+
+Sebelum dipakai untuk production/testing:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://domain-anda.com
+LOG_LEVEL=warning
+SESSION_SECURE_COOKIE=true
+ADMIN_EMAIL=admin@domain-anda.com
+ADMIN_PASSWORD=password-yang-kuat
+SEED_DEMO_DATA=false
+```
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan key:generate --force   # hanya saat pertama kali
+php artisan migrate --force
+php artisan db:seed --force        # data master + akun admin
+php artisan optimize
+php artisan storage:link
+```
+
+- Pastikan folder `storage/` dan `bootstrap/cache/` dapat ditulis oleh web server.
+- Ganti password admin setelah login pertama.
+- Set `APP_URL` ke domain HTTPS agar QR Code berisi URL yang bisa dibuka dari HP.
+- Jangan mengaktifkan `SEED_DEMO_DATA` di production.
+- Ingin mulai benar-benar bersih? Jalankan `php artisan migrate:fresh --seed --force` (menghapus seluruh data).
 
 ## Verifikasi Dokumen
 
