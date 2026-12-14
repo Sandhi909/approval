@@ -19,10 +19,19 @@
 </head>
 <body class="min-h-[100dvh] flex items-center justify-center font-sans antialiased overflow-x-hidden p-4 sm:p-8 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950">
 
-<!-- Subtle glow orbs -->
-<div class="fixed inset-0 -z-10 pointer-events-none">
-    <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-azure-500/15 blur-3xl"></div>
-    <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-gold-500/10 blur-3xl"></div>
+<!-- Background with grid pattern and geometric circles -->
+<div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+    <!-- Grid pattern -->
+    <div class="absolute inset-0 opacity-[0.04]" style="background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    
+    <!-- Large geometric circles -->
+    <div class="absolute -top-32 -left-32 h-80 w-80 rounded-full border border-azure-400/10"></div>
+    <div class="absolute top-1/4 -right-40 h-96 w-96 rounded-full border border-azure-500/8"></div>
+    <div class="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full border border-gold-400/8"></div>
+    
+    <!-- Soft glow orbs -->
+    <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-azure-500/8 blur-3xl"></div>
+    <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-gold-500/5 blur-3xl"></div>
 </div>
 
 <div class="w-full max-w-[400px] animate-fade-in-up" x-data="{ showPassword: false, loading: false }">
