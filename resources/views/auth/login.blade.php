@@ -21,56 +21,59 @@
         <div class="pointer-events-none absolute -right-10 top-1/3 h-[300px] w-[300px] rounded-full border border-white/[0.07] opacity-20"></div>
         <div class="pointer-events-none absolute inset-0" style="background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(circle at 30% 40%, black, transparent 70%);"></div>
 
-        <div class="relative z-10 flex items-center justify-center h-24">
+        <div class="relative z-10 flex items-center justify-center h-28">
             <x-brand variant="light" size="md" class="scale-110"/>
         </div>
 
         <div class="relative z-10 mt-10 text-white">
-            <h1 class="text-3xl font-extrabold leading-[1.08] tracking-[-0.045em] xl:text-4xl">
+            <h1 class="text-3xl font-extrabold leading-[1.1] tracking-[-0.04em] xl:text-4xl">
                 Setiap dokumen, satu jejak yang jelas
             </h1>
+            <p class="mt-2 text-slate-400/70 text-sm">Silakan masuk untuk melanjutkan</p>
         </div>
     </div>
 
-    {{-- Kolom kanan: hero singkat (mobile) + form --}}
+    {{-- Kolom kanan: hero (mobile) + form --}}
     <div class="flex flex-1 flex-col lg:justify-center lg:px-8 lg:py-10">
 
-        {{-- Hero mobile: brand + judul singkat --}}
+        {{-- Hero mobile: brand + welcome --}}
         <div class="relative overflow-hidden bg-gradient-to-b from-brand-900 via-brand-800 to-brand-700 px-5 pb-12 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white lg:hidden">
             <div class="pointer-events-none absolute -right-14 -top-12 h-52 w-52 rounded-full border border-white/10 opacity-30"></div>
             <div class="pointer-events-none absolute -left-16 bottom-2 h-40 w-40 rounded-full border border-white/[0.07] opacity-20"></div>
 
-            <div class="relative z-10 flex items-center justify-center mb-6">
+            <div class="relative z-10 flex items-center justify-center mb-8">
                 <x-brand variant="light" size="md" class="scale-110"/>
             </div>
 
             <div class="relative z-10 text-center">
-                <h2 class="text-2xl font-extrabold tracking-[-0.04em] sm:text-2xl">Selamat datang</h2>
+                <h2 class="text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl">Selamat datang</h2>
+                <p class="mt-3 text-slate-400/70 text-base">Isikan kredensial Anda di bawah ini</p>
             </div>
         </div>
 
-        {{-- Kartu form: di atas hero pada mobile, polos di desktop --}}
-        <div class="relative z-10 mt-6 w-full max-w-[420px] mx-auto px-4 pb-8 sm:px-6 lg:mt-0 lg:px-0 lg:pb-0">
+        {{-- Kartu form: polos di desktop, sedikit terangkat di mobile --}}
+        <div class="relative z-10 w-full max-w-[440px] mx-auto px-4 pb-10 sm:px-6 lg:mt-0 lg:px-0 lg:pb-0">
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:border-0 lg:bg-transparent lg:p-2 lg:shadow-sm shadow-[0_12px_40px_-16px_rgba(11,30,56,0.2)]">
+            <div class="rounded-3xl border border-slate-200 bg-white p-8 sm:p-10 lg:border-0 lg:bg-transparent lg:p-6 lg:shadow-card shadow-[0_12px_40px_-16px_rgba(11,30,56,0.2)]">
 
-                <div class="mb-8">
+                <div class="mb-10">
                     <h2 class="text-[24px] font-extrabold tracking-[-0.04em] text-brand-900 sm:text-[27px]">Selamat datang</h2>
                 </div>
 
                 @if($errors->any())
-                    <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3">
+                    <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3">
                         <x-icon name="alert-circle" class="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
                         <div class="text-[12px] font-medium leading-relaxed text-rose-700">{{ $errors->first() }}</div>
                     </div>
                 @endif
 
-                <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
+                <form action="{{ route('login.store') }}" method="POST" class="space-y-5">
+
                     @csrf
 
                     <div>
                         <div class="relative">
-                            <x-icon name="mail" class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+                            <x-icon name="mail" class="pointer-events-none absolute left-4 top-1/2 h-[19px] w-[19px] -translate-y-1/2 text-slate-400/60" />
                             <input
                                 id="email"
                                 type="email"
@@ -83,14 +86,14 @@
                                 enterkeyhint="next"
                                 required
                                 placeholder="nama@perusahaan.co.id"
-                                class="input h-12 pl-11 @error('email') input-error @enderror w-full"
+                                class="input h-12 pl-13 @error('email') input-error @enderror w-full"
                             >
                         </div>
                     </div>
 
                     <div>
                         <div class="relative">
-                            <x-icon name="lock" class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+                            <x-icon name="lock" class="pointer-events-none absolute left-4 top-1/2 h-[19px] w-[19px] -translate-y-1/2 text-slate-400/60" />
                             <input
                                 id="password"
                                 type="password"
@@ -101,28 +104,28 @@
                                 enterkeyhint="go"
                                 required
                                 placeholder="Masukkan password"
-                                class="input h-12 pl-11 pr-12 @error('password') input-error @enderror w-full"
+                                class="input h-12 pl-13 pr-12 @error('password') input-error @enderror w-full"
                             >
                             <button
                                 type="button"
                                 @click="showPassword = !showPassword"
-                                class="absolute right-3 top-1/2 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 active:bg-slate-100"
+                                class="absolute right-4 top-1/2 flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 active:bg-slate-100"
                                 aria-label="Tampilkan password"
                                 :aria-pressed="showPassword"
                             >
-                                <x-icon name="eye" class="h-[18px] w-[18px]" />
+                                <x-icon name="eye" class="h-[19px] w-[19px]" />
                             </button>
                         </div>
                     </div>
 
-                    <label class="flex items-center gap-2.5 text-[12.5px] font-medium text-slate-500">
-                        <input type="checkbox" name="remember" value="1" class="checkbox h-[18px] w-[18px] rounded-[5px] accent-brand-600">
-                        Ingat saya
-                    </label>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" name="remember" value="1" class="checkbox h-5 w-5 rounded border border-slate-400 focus:ring-2 focus:ring-brand-500 accent-current">
+                        <span class="text-[13px] font-medium text-slate-700">Ingat saya</span>
+                    </div>
 
-                    <button type="submit" class="btn btn-primary h-12 w-full text-[13px] font-medium">
+                    <button type="submit" class="btn btn-primary h-12 w-full text-[14px] font-medium tracking-[-0.01em]">
                         Masuk
-                        <x-icon name="arrow-right" class="h-4 w-4 ml-2" />
+                        <x-icon name="arrow-right" class="h-5 w-5 ml-2" />
                     </button>
                 </form>
             </div>
