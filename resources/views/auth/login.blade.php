@@ -17,11 +17,12 @@
         .animate-fade-in-up { animation: fadeInUp 0.5s ease-out; }
     </style>
 </head>
-<body class="min-h-[100dvh] flex items-center justify-center bg-slate-50 font-sans antialiased overflow-x-hidden p-4 sm:p-8">
+<body class="min-h-[100dvh] flex items-center justify-center font-sans antialiased overflow-x-hidden p-4 sm:p-8 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950">
 
-<!-- Subtle background depth -->
+<!-- Subtle glow orbs -->
 <div class="fixed inset-0 -z-10 pointer-events-none">
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 h-[400px] w-[600px] rounded-full bg-brand-100/50 blur-3xl"></div>
+    <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-azure-500/15 blur-3xl"></div>
+    <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-gold-500/10 blur-3xl"></div>
 </div>
 
 <div class="w-full max-w-[400px] animate-fade-in-up" x-data="{ showPassword: false, loading: false }">
@@ -138,7 +139,7 @@
     </div>
 
     <!-- Copyright -->
-    <p class="mt-6 text-center text-xs text-slate-400">&copy; {{ now()->year }} {{ org_name() }}</p>
+    <p class="mt-6 text-center text-xs text-white/40">&copy; {{ now()->year }} {{ org_name() }}</p>
 
 </div>
 
