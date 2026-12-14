@@ -24,59 +24,22 @@
             </div>
 
             <div class="relative z-10 mt-auto">
-                <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-azure-200">
-                    <span class="h-1.5 w-1.5 rounded-full bg-azure-400"></span>
-                    Ruang kerja persetujuan
-                </div>
                 <h1 class="max-w-[15ch] text-[38px] font-extrabold leading-[1.08] tracking-[-0.045em] text-white xl:text-[44px]">
                     Setiap dokumen, satu jejak yang jelas.
                 </h1>
-                <p class="mt-5 max-w-[42ch] text-[13.5px] leading-relaxed text-white/70">
-                    Ajukan, tinjau, dan verifikasi persetujuan dokumen internal dalam satu alur yang rapi dan dapat ditelusuri.
-                </p>
-
-                <div class="mt-10 grid max-w-md grid-cols-3 gap-3">
-                    <div class="rounded-xl border border-white/10 bg-white/[0.05] p-3.5">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-azure-500/15 text-azure-300"><x-icon name="file-text" class="h-4 w-4" /></div>
-                        <div class="mt-3 text-[11.5px] font-semibold text-white">Pengajuan</div>
-                        <div class="mt-1 text-[9.5px] leading-snug text-white/55">Alur terstruktur</div>
-                    </div>
-                    <div class="rounded-xl border border-white/10 bg-white/[0.05] p-3.5">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-400/15 text-gold-200"><x-icon name="shield" class="h-4 w-4" /></div>
-                        <div class="mt-3 text-[11.5px] font-semibold text-white">Persetujuan</div>
-                        <div class="mt-1 text-[9.5px] leading-snug text-white/55">Berbasis peran</div>
-                    </div>
-                    <div class="rounded-xl border border-white/10 bg-white/[0.05] p-3.5">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-500/20 text-accent-100"><x-icon name="qr-code" class="h-4 w-4" /></div>
-                        <div class="mt-3 text-[11.5px] font-semibold text-white">Verifikasi</div>
-                        <div class="mt-1 text-[9.5px] leading-snug text-white/55">QR unik</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="relative z-10 mt-12 flex items-center gap-2 text-[10px] text-white/45">
-                <span class="text-[12px] font-extrabold tracking-[-0.03em] text-white/70">SIAP</span>
-                <span class="h-3 w-px bg-white/15"></span>
-                <span>&copy; {{ now()->year }} {{ org_name() }}</span>
             </div>
         </div>
 
         {{-- Kolom kanan: hero singkat (mobile) + form --}}
         <div class="flex flex-1 flex-col lg:justify-center lg:px-8 lg:py-10">
-            {{-- Hero mobile: memberi identitas visual dan tidak memakan tinggi berlebih --}}
-            <div class="relative overflow-hidden bg-brand-900 px-5 pb-20 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white lg:hidden">
+            {{-- Hero mobile --}}
+            <div class="relative overflow-hidden bg-brand-900 px-5 pb-16 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white lg:hidden">
                 <div class="pointer-events-none absolute inset-0 opacity-80" style="background-image: radial-gradient(circle at 12% 0%, rgba(47,107,255,0.6), transparent 42%), radial-gradient(circle at 92% 100%, rgba(227,166,61,0.22), transparent 46%), linear-gradient(160deg, #12294a 0%, #0b1e38 58%, #061426 100%);"></div>
                 <div class="pointer-events-none absolute -right-14 -top-12 h-52 w-52 rounded-full border border-white/10"></div>
                 <div class="pointer-events-none absolute -left-16 bottom-2 h-40 w-40 rounded-full border border-white/[0.07]"></div>
 
                 <div class="relative z-10">
                     <x-brand variant="light" size="md" />
-                    <h1 class="mt-5 max-w-[19ch] text-[23px] font-extrabold leading-[1.15] tracking-[-0.04em] text-white">
-                        Setiap dokumen, satu jejak yang jelas.
-                    </h1>
-                    <p class="mt-2 max-w-[32ch] text-[12px] leading-relaxed text-white/65">
-                        Ajukan, tinjau, dan verifikasi persetujuan dalam satu alur yang rapi.
-                    </p>
                 </div>
             </div>
 
@@ -88,7 +51,6 @@
                 >
                     <div class="mb-6 lg:mb-8">
                         <h2 class="text-[24px] font-extrabold tracking-[-0.04em] text-brand-900 sm:text-[27px]">Selamat datang</h2>
-                        <p class="mt-1.5 text-[12.5px] leading-relaxed text-slate-500">Masuk dengan akun perusahaan Anda.</p>
                     </div>
 
                     @if($errors->any())
@@ -100,8 +62,8 @@
 
                     <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
                         @csrf
-                        <div class="field">
-                            <label for="email" class="field-label">Email</label>
+                        <div>
+                            <label for="email" class="sr-only">Email</label>
                             <div class="relative">
                                 <x-icon name="mail" class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
                                 <input
@@ -121,8 +83,8 @@
                             </div>
                         </div>
 
-                        <div class="field">
-                            <label for="password" class="field-label">Password</label>
+                        <div>
+                            <label for="password" class="sr-only">Password</label>
                             <div class="relative">
                                 <x-icon name="lock" class="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
                                 <input
@@ -159,11 +121,6 @@
                             <x-icon name="arrow-right" class="h-4 w-4" />
                         </button>
                     </form>
-
-                    <div class="mt-6 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 lg:hidden">
-                        <x-icon name="shield" class="h-3 w-3" />
-                        <span>Akses aman dan terenkripsi</span>
-                    </div>
                 </div>
             </div>
         </div>

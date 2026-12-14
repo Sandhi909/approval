@@ -106,10 +106,6 @@
 }
 
 @layer components {
-    .app-container {
-        @apply mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-10;
-    }
-
     .page-title {
         @apply text-[26px] font-extrabold leading-[1.15] tracking-[-0.035em] text-brand-900 sm:text-[31px];
         text-wrap: balance;
@@ -120,16 +116,8 @@
         text-wrap: pretty;
     }
 
-    .eyebrow {
-        @apply text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400;
-    }
-
     .section-title {
         @apply text-[15px] font-extrabold tracking-[-0.02em] text-brand-900;
-    }
-
-    .section-subtitle {
-        @apply mt-1 text-[12px] leading-relaxed text-slate-500;
     }
 
     /* Buttons */
@@ -200,37 +188,6 @@
 
     .card-footer {
         @apply flex flex-wrap items-center justify-between gap-3 border-t border-[#eef1f7] px-5 py-3.5 sm:px-6;
-    }
-
-    .metric-card {
-        @apply relative overflow-hidden rounded-[18px] border border-[#e5e9f2] bg-white p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-pop;
-    }
-
-    .metric-card-featured {
-        @apply relative overflow-hidden rounded-[18px] border border-brand-800 bg-brand-900 p-5 text-white shadow-[0_20px_40px_-24px_rgba(11,30,56,0.75)];
-        background-image: radial-gradient(circle at 88% 12%, rgba(47, 107, 255, 0.35), transparent 46%), linear-gradient(145deg, #12294a 0%, #0b1e38 60%, #071426 100%);
-    }
-
-    .metric-card-featured::after {
-        content: '';
-        @apply pointer-events-none absolute -bottom-10 -right-8 h-32 w-32 rounded-full border border-white/10;
-    }
-
-    .metric-icon {
-        @apply flex h-9 w-9 items-center justify-center rounded-[10px];
-    }
-
-    .metric-icon svg {
-        @apply h-[18px] w-[18px];
-    }
-
-    .metric-value {
-        @apply mt-3 text-[28px] font-extrabold leading-none tracking-[-0.045em] text-brand-900;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .metric-label {
-        @apply mt-1.5 text-[11.5px] font-medium text-slate-500;
     }
 
     /* Navigation */
@@ -536,18 +493,6 @@
 
     .detail-value {
         @apply break-words text-[12.5px] font-semibold leading-relaxed text-slate-700;
-    }
-
-    .stat-strip {
-        @apply grid grid-cols-2 divide-x divide-[#eef1f7] rounded-[18px] border border-[#e5e9f2] bg-white shadow-card sm:grid-cols-4;
-    }
-
-    .stat-strip-item {
-        @apply px-4 py-4 sm:px-5;
-    }
-
-    .kbd {
-        @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-[#e5e9f2] bg-[#f7f8fc] px-1 text-[9px] font-bold text-slate-400;
     }
 
     .role-check {

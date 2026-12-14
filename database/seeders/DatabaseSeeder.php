@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\ApprovalStatus;
-use App\Models\ApprovalAttachment;
 use App\Models\ApprovalLog;
 use App\Models\ApprovalRequest;
 use App\Models\AuditLog;
@@ -15,7 +14,6 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\ApprovalService;
 use App\Services\AuditService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -364,8 +362,6 @@ class DatabaseSeeder extends Seeder
             $service->assignRequestNumber($approvalRequest);
             $approvalRequest->refresh();
 
-            $this->attachDemoDocument($approvalRequest);
-
             $audit->record($requester, 'created', 'requests', 'Membuat pengajuan '.$approvalRequest->request_number.'.', $approvalRequest);
 
             if ($status !== 'draft' && $submittedAt) {
@@ -413,28 +409,6 @@ class DatabaseSeeder extends Seeder
                 $approvalRequest->logs()->where('action', 'submitted')->update(['created_at' => $submittedAt, 'updated_at' => $submittedAt]);
             }
         }
-    }
-
-    private function attachDemoDocument(ApprovalRequest $approvalRequest): void
-    {
-        $approvalRequest->load(['requester.department', 'requester.position', 'approver.position', 'category']);
-
-        $pdf = Pdf::loadView('pdf.attachment-demo', ['approval' => $approvalRequest])
-            ->setPaper('a4')
-            ->setOptions(['defaultFont' => 'DejaVu Sans'])
-            ->output();
-
-        $path = 'approval-attachments/'.$approvalRequest->id.'/Dokumen-Pendukung-'.$approvalRequest->id.'.pdf';
-        Storage::disk('local')->put($path, $pdf);
-
-        ApprovalAttachment::create([
-            'approval_request_id' => $approvalRequest->id,
-            'uploaded_by' => $approvalRequest->requester_id,
-            'file_name' => 'Dokumen Pendukung - '.$approvalRequest->category->name.'.pdf',
-            'file_path' => $path,
-            'mime_type' => 'application/pdf',
-            'file_size' => strlen($pdf),
-        ]);
     }
 
     private function markOldNotificationsAsRead(): void

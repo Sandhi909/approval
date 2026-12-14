@@ -57,13 +57,6 @@ if (! function_exists('org_name')) {
     }
 }
 
-if (! function_exists('org_short_name')) {
-    function org_short_name(): string
-    {
-        return Setting::get('organization_short_name', 'Nusantara');
-    }
-}
-
 if (! function_exists('initials')) {
     function initials(string $name): string
     {
