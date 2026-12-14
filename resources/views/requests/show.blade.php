@@ -50,8 +50,8 @@
                 <button type="button" class="btn btn-success btn-sm" @click="$dispatch('open-approve')"><x-icon name="check" /> Setujui</button>
             @endif
             @if($approvalRequest->qrVerification)
-                <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'png']) }}" class="btn btn-secondary btn-sm"><x-icon name="download" /> QR PNG</a>
-                <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'jpg']) }}" class="btn btn-primary btn-sm"><x-icon name="download" /> QR JPG</a>
+                <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'png']) }}" class="btn btn-secondary btn-sm" title="Unduh PNG dengan nama approver"><x-icon name="download" /> QR PNG</a>
+                <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'jpg']) }}" class="btn btn-primary btn-sm" title="Unduh JPG dengan nama approver"><x-icon name="download" /> QR JPG</a>
                 @if($approvalRequest->isApproved())
                     <a href="{{ route('requests.print-qr', $approvalRequest) }}" class="btn btn-soft btn-sm col-span-2 sm:col-span-1"><x-icon name="printer" /> Print ke Keluar/Masuk</a>
                 @endif
@@ -275,24 +275,17 @@
                         </div>
 
                         @if($approvalRequest->qrVerification && $qrDataUri)
-                            <div class="mt-5 border-t border-[#eef1f7] pt-5">
+                            <div class="mt-5 border-t border-[#eef1f7] pt-5" x-data="{ withName: true }">
                                 <div class="rounded-2xl border border-[#e5e9f2] bg-[#f7f8fc] p-4">
                                     <div class="flex flex-col items-center text-center">
                                         <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400">QR Code persetujuan</div>
                                         <div class="qr-frame mt-3">
-                                            <img src="{{ $qrDataUri }}" alt="QR Code persetujuan dokumen" class="h-40 w-40 sm:h-44 sm:w-44">
+                                            <img src="{{ $qrDataUri }}" :src="withName ? '{{ $qrDataUri }}' : '{{ $qrDataUriNoName }}'" alt="QR Code persetujuan dokumen" class="h-40 w-40 sm:h-44 sm:w-44">
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="mt-4 grid grid-cols-2 gap-2">
-                                    <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'png']) }}" class="btn btn-primary btn-sm">
-                                        <x-icon name="download" /> PNG
-                                    </a>
-                                    <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'jpg']) }}" class="btn btn-secondary btn-sm">
-                                        <x-icon name="download" /> JPG
-                                    </a>
-                                </div>
+                                <x-qr-download :token="$approvalRequest->qrVerification->token" class="mt-4" />
 
                                 <a href="{{ route('verification.show', $approvalRequest->qrVerification->token) }}" target="_blank" rel="noopener" class="btn btn-soft btn-sm mt-2 w-full">
                                     <x-icon name="external-link" class="h-3.5 w-3.5" /> Buka Verifikasi

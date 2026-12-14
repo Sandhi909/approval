@@ -154,6 +154,49 @@ class PublicVerificationTest extends DomainTestCase
             ->assertNotFound();
     }
 
+    public function test_qr_download_can_omit_the_approver_name_below_the_code(): void
+    {
+        $requester = $this->makeRequester();
+        $approver = $this->makeApprover();
+        $request = $this->approveRequest(
+            $this->submitRequest($this->makeRequest($requester, $approver), $requester),
+            $approver
+        );
+
+        $token = $request->qrVerification->token;
+
+        $withName = $this->get(route('verification.qr.download', [
+            'token' => $token,
+            'format' => 'png',
+            'label' => 1,
+        ]))->assertOk();
+
+        $withoutName = $this->get(route('verification.qr.download', [
+            'token' => $token,
+            'format' => 'png',
+            'label' => 0,
+        ]))->assertOk();
+
+        $this->assertStringNotContainsString('tanpa-nama', $withName->headers->get('content-disposition'));
+        $this->assertStringContainsString('tanpa-nama', $withoutName->headers->get('content-disposition'));
+
+        $namedImage = imagecreatefromstring($withName->getContent());
+        $bareImage = imagecreatefromstring($withoutName->getContent());
+
+        $this->assertNotFalse($namedImage);
+        $this->assertNotFalse($bareImage);
+
+        // The named version is taller because of the label under the code.
+        $this->assertGreaterThan(imagesx($namedImage), imagesy($namedImage));
+        $this->assertSame(imagesx($bareImage), imagesy($bareImage));
+
+        // Both versions remain transparent PNGs.
+        $this->assertSame(127, (imagecolorat($bareImage, 1, 1) >> 24) & 0x7F);
+
+        imagedestroy($namedImage);
+        imagedestroy($bareImage);
+    }
+
     public function test_pending_request_has_no_qr_code(): void
     {
         $requester = $this->makeRequester();

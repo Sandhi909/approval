@@ -131,14 +131,19 @@ class ApprovalRequestController extends Controller
         ]);
 
         $qrDataUri = null;
+        $qrDataUriNoName = null;
         if ($approvalRequest->qrVerification) {
             $label = $approvalRequest->approver?->name;
-            $qrDataUri = $qrCodeService->dataUri($approvalRequest->qrVerification->verificationUrl(), 8, 3, 'H', $label, 2.3, 0.4, $qrCodeService::initials($label));
+            $initials = $qrCodeService::initials($label);
+            $url = $approvalRequest->qrVerification->verificationUrl();
+
+            $qrDataUri = $qrCodeService->dataUri($url, 8, 3, 'H', $label, 2.3, 0.4, $initials);
+            $qrDataUriNoName = $qrCodeService->dataUri($url, 8, 3, 'H', null, 2.3, 0.4, $initials);
         }
 
         $canDecide = $request->user()->can('approve', $approvalRequest);
 
-        return view('requests.show', compact('approvalRequest', 'qrDataUri', 'canDecide'));
+        return view('requests.show', compact('approvalRequest', 'qrDataUri', 'qrDataUriNoName', 'canDecide'));
     }
 
     public function edit(Request $request, ApprovalRequest $approvalRequest)

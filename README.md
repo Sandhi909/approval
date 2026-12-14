@@ -11,7 +11,7 @@ SIAP adalah aplikasi persetujuan dokumen berbasis Laravel dan MySQL untuk organi
 - Pengajuan dokumen: kategori, judul, nomor dokumen, tanggal, deskripsi, nominal Rupiah, approver, prioritas, lampiran, dan catatan.
 - Lampiran privat hanya dapat dipratinjau melalui route terotorisasi.
 - Persetujuan dengan konfirmasi, penolakan wajib alasan, pembatalan oleh pemohon, dan pencabutan persetujuan oleh administrator.
-- Satu QR Code unik per persetujuan, dapat diunduh sebagai PNG (latar transparan) atau JPG (latar putih).
+- Satu QR Code unik per persetujuan, dapat diunduh sebagai PNG (latar transparan) atau JPG (latar putih), dengan pilihan mencantumkan nama approver di bawah QR atau tanpa nama.
 - **Cetak QR presisi ke formulir Bukti Uang Masuk/Keluar (210×105 mm)**: QR 15×15 mm (dapat diatur), inisial approver di tengah QR, nama approver di bawah QR, serta label otomatis mengecil agar tidak terpotong printer.
 - Template QR dan profil printer (A4 overlay atau direct 210×105 mm) dengan mode kalibrasi dan kompensasi offset.
 - Halaman verifikasi publik `/verify/{token}` dengan data *Disetujui oleh* tanpa membuka lampiran atau data pribadi.
@@ -115,7 +115,7 @@ php artisan storage:link
 ## Verifikasi Dokumen
 
 1. Buka pengajuan yang sudah disetujui.
-2. Unduh QR Code persetujuan sebagai **PNG** (latar transparan, siap ditempel ke formulir) atau **JPG** (latar putih).
+2. Unduh QR Code persetujuan sebagai **PNG** (latar transparan, siap ditempel ke formulir) atau **JPG** (latar putih). Pilih **Dengan nama** untuk mencetak nama approver di bawah QR, atau **Tanpa nama** bila hanya QR dan inisial yang dibutuhkan.
 3. Pindai QR Code atau buka tautan `/verify/{token}`.
 4. Halaman publik menampilkan status, data dokumen yang aman ditampilkan, *Disetujui oleh*, dan peringatan bahwa verifikasi bersifat internal.
 

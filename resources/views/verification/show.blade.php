@@ -114,18 +114,16 @@
                             </div>
 
                             <div class="space-y-4">
-                                <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                <div class="rounded-xl border border-slate-200 bg-white p-4" x-data="{ withName: true }">
                                     <div class="flex items-center justify-center">
-                                        <img src="{{ route('verification.qr', ['token' => $verification->token, 'v' => filemtime(app_path('Services/QrCodeService.php'))]) }}" alt="QR Code verifikasi" class="h-40 w-auto max-w-full object-contain">
+                                        <img src="{{ route('verification.qr', ['token' => $verification->token, 'v' => filemtime(app_path('Services/QrCodeService.php')), 'label' => 1]) }}" :src="withName ? '{{ route('verification.qr', ['token' => $verification->token, 'v' => filemtime(app_path('Services/QrCodeService.php')), 'label' => 1]) }}' : '{{ route('verification.qr', ['token' => $verification->token, 'v' => filemtime(app_path('Services/QrCodeService.php')), 'label' => 0]) }}'" alt="QR Code verifikasi" class="h-40 w-auto max-w-full object-contain">
                                     </div>
-                                    <div class="mt-3 grid grid-cols-2 gap-2">
-                                        <a href="{{ route('verification.qr.download', ['token' => $verification->token, 'format' => 'png', 'v' => filemtime(app_path('Services/QrCodeService.php'))]) }}" class="btn btn-primary btn-xs">
-                                            <x-icon name="download" class="h-3 w-3" /> PNG
-                                        </a>
-                                        <a href="{{ route('verification.qr.download', ['token' => $verification->token, 'format' => 'jpg', 'v' => filemtime(app_path('Services/QrCodeService.php'))]) }}" class="btn btn-secondary btn-xs">
-                                            <x-icon name="download" class="h-3 w-3" /> JPG
-                                        </a>
-                                    </div>
+                                    <x-qr-download
+                                        :token="$verification->token"
+                                        :version="filemtime(app_path('Services/QrCodeService.php'))"
+                                        size="xs"
+                                        class="mt-3"
+                                    />
                                     <div class="mt-3 space-y-2 border-t border-slate-100 pt-3">
                                         <div>
                                             <div class="text-[9px] font-bold uppercase tracking-[0.08em] text-slate-400">Token</div>

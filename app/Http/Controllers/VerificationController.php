@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\QrVerification;
 use App\Services\QrCodeService;
+use Illuminate\Http\Request;
 
 class VerificationController extends Controller
 {
@@ -28,13 +29,14 @@ class VerificationController extends Controller
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
-    public function qr(string $token, QrCodeService $qrCodeService)
+    public function qr(Request $request, string $token, QrCodeService $qrCodeService)
     {
         $verification = $this->resolveVerification($token)?->load('request.approver');
         abort_unless($verification, 404);
 
-        $label = $verification->request?->approver?->name;
-        $png = $qrCodeService->png($verification->verificationUrl(), 12, 4, 'H', $label, 2.3, 0.4, $qrCodeService::initials($label));
+        $approverName = $verification->request?->approver?->name;
+        $label = $request->boolean('label', true) ? $approverName : null;
+        $png = $qrCodeService->png($verification->verificationUrl(), 12, 4, 'H', $label, 2.3, 0.4, $qrCodeService::initials($approverName));
 
         return response($png, 200, [
             'Content-Type' => 'image/png',
@@ -42,7 +44,7 @@ class VerificationController extends Controller
         ]);
     }
 
-    public function qrDownload(string $token, string $format, QrCodeService $qrCodeService)
+    public function qrDownload(Request $request, string $token, string $format, QrCodeService $qrCodeService)
     {
         abort_unless(in_array($format, ['png', 'jpg'], true), 404);
 
@@ -50,18 +52,25 @@ class VerificationController extends Controller
         abort_unless($verification, 404);
 
         $content = $verification->verificationUrl();
-        $label = $verification->request?->approver?->name;
+        $approverName = $verification->request?->approver?->name;
+
+        // The approver name below the code is optional. The initials badge in
+        // the centre is kept so the QR stays identifiable either way.
+        $withLabel = $request->boolean('label', true);
+        $label = $withLabel ? $approverName : null;
+        $initials = $qrCodeService::initials($approverName);
 
         $binary = $format === 'jpg'
-            ? $qrCodeService->jpg($content, 14, 5, 'H', $label, 2.3, 0.4, $qrCodeService::initials($label))
-            : $qrCodeService->png($content, 14, 5, 'H', $label, 2.3, 0.4, $qrCodeService::initials($label));
+            ? $qrCodeService->jpg($content, 14, 5, 'H', $label, 2.3, 0.4, $initials)
+            : $qrCodeService->png($content, 14, 5, 'H', $label, 2.3, 0.4, $initials);
 
         $number = $verification->request?->request_number;
         $slug = $number ? str_replace(['/', '\\', ' '], '-', $number) : substr($token, 0, 12);
+        $suffix = $withLabel ? '' : '-tanpa-nama';
 
         return response($binary, 200, [
             'Content-Type' => $format === 'jpg' ? 'image/jpeg' : 'image/png',
-            'Content-Disposition' => 'attachment; filename="QR-Persetujuan-'.$slug.'.'.$format.'"',
+            'Content-Disposition' => 'attachment; filename="QR-Persetujuan-'.$slug.$suffix.'.'.$format.'"',
             'Cache-Control' => 'private, max-age=0, must-revalidate',
         ]);
     }
