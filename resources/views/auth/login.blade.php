@@ -14,10 +14,15 @@
             from { opacity: 0; transform: translateY(16px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
         .animate-fade-in-up { animation: fadeInUp 0.5s ease-out; }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out; }
     </style>
 </head>
-<body class="min-h-[100dvh] flex items-center justify-center font-sans antialiased overflow-x-hidden p-4 sm:p-8 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950">
+<body class="min-h-[100dvh] flex items-center justify-center font-sans antialiased overflow-x-hidden p-4 sm:p-8 bg-gradient-to-br from-brand-900 via-brand-800 to-brand-950 animate-fade-in">
 
 <!-- Background with grid pattern and geometric circles -->
 <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
