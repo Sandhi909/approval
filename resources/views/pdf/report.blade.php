@@ -47,7 +47,7 @@
             <td style="width: 42px;"><div class="brand-mark">S</div></td>
             <td class="brand-text">
                 <div class="org">{{ $organization }}</div>
-                <div class="org-sub">SIAP · Sistem Persetujuan Dokumen</div>
+                <div class="org-sub">SIAP · Sistem Informasi Approval</div>
             </td>
             <td>
                 <div class="doc-title">Laporan Pengajuan Dokumen</div>
@@ -125,7 +125,7 @@
     </table>
 
     <div class="footer">
-        {{ $organization }} &nbsp;&middot;&nbsp; Laporan dihasilkan otomatis oleh SIAP Sistem Persetujuan Dokumen. Data bersifat internal dan hanya untuk keperluan administrasi organisasi.
+        {{ $organization }} &nbsp;&middot;&nbsp; Laporan dihasilkan otomatis oleh SIAP Sistem Informasi Approval. Data bersifat internal dan hanya untuk keperluan administrasi organisasi.
     </div>
 </body>
 </html>

@@ -117,7 +117,7 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="truncate text-[13.5px] font-extrabold tracking-[-0.02em] text-brand-900" x-text="name || 'Nama Organisasi'"></div>
-                                <div class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Sistem Persetujuan Dokumen</div>
+                                <div class="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">Sistem Informasi Approval</div>
                             </div>
                         </div>
 
@@ -144,7 +144,7 @@
                         <div class="detail-list">
                             <div class="detail-row !py-2.5">
                                 <div class="detail-label">Nama aplikasi</div>
-                                <div class="detail-value !text-[11px]">SIAP Sistem Persetujuan Dokumen</div>
+                                <div class="detail-value !text-[11px]">SIAP Sistem Informasi Approval</div>
                             </div>
                             <div class="detail-row !py-2.5">
                                 <div class="detail-label">Versi Laravel</div>
