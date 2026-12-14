@@ -29,7 +29,7 @@
 
     <!-- Logo -->
     <div class="flex justify-center mb-6">
-        <x-brand variant="dark" size="xl" />
+        <x-brand variant="light" size="xl" />
     </div>
 
     <!-- Card -->
@@ -120,7 +120,7 @@
             <button
                 type="submit"
                 :disabled="loading"
-                class="btn btn-primary h-12 w-full text-base font-semibold mt-6 disabled:opacity-75 disabled:cursor-wait relative overflow-hidden"
+                class="btn btn-primary h-12 w-full text-base font-semibold mt-6 hover:shadow-lg hover:scale-[1.02] disabled:opacity-75 disabled:cursor-wait disabled:hover:shadow-none disabled:hover:scale-100 transition-all duration-200 relative overflow-hidden"
             >
                 <span :hidden="loading" class="flex items-center justify-center gap-2">
                     Masuk
@@ -139,7 +139,7 @@
     </div>
 
     <!-- Copyright -->
-    <p class="mt-6 text-center text-xs text-white/40">&copy; {{ now()->year }} {{ org_name() }}</p>
+    <p class="mt-6 text-center text-xs text-white/60">&copy; {{ now()->year }} {{ org_name() }}</p>
 
 </div>
 
