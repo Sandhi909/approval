@@ -2,14 +2,14 @@
 <html lang="id" class="h-full">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0b1f3a">
     <title>@yield('title', 'Dasbor') · SIAP</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230b1f3a%22/><path d=%22M9 7h9l6 6v13H9z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/><path d=%22m12 19 3 3 5-6%22 fill=%22none%22 stroke=%22%235c8cff%22 stroke-width=%222%22 stroke-linecap=%22round%22/></svg>">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full font-sans" x-data="{ sidebarOpen: false }">
+<body class="min-h-full font-sans" x-data="{ sidebarOpen: false }" :class="sidebarOpen ? 'overflow-hidden lg:overflow-auto' : ''">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-brand-900 focus:shadow-lg">
         Lewati ke konten utama
     </a>
@@ -24,7 +24,7 @@
         ></div>
 
         <aside
-            class="sidebar-shell fixed inset-y-0 left-0 z-50 flex w-[264px] shrink-0 -translate-x-full flex-col border-r border-white/5 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0"
+            class="sidebar-shell fixed inset-y-0 left-0 z-50 flex w-[min(84vw,300px)] shrink-0 -translate-x-full flex-col border-r border-white/5 transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:w-[264px] lg:translate-x-0"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="flex items-center justify-between px-5 pb-1 pt-5">
@@ -131,7 +131,7 @@
                 </a>
             </nav>
 
-            <div class="shrink-0 border-t border-white/[0.07] p-3">
+            <div class="shrink-0 border-t border-white/[0.07] p-3" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));">
                 <div class="flex items-center gap-2.5 rounded-xl bg-white/[0.04] p-2 ring-1 ring-inset ring-white/[0.06]">
                     <x-avatar :user="auth()->user()" size="sm" class="ring-2 ring-white/10" />
                     <div class="min-w-0 flex-1">
@@ -150,7 +150,7 @@
 
         <div class="flex min-w-0 flex-1 flex-col">
             <header x-data="{ userMenu: false, notifOpen: false }" class="sticky top-0 z-30 border-b border-[#e7eaf2] bg-white/95 backdrop-blur-xl">
-                <div class="flex h-[68px] items-center gap-3 px-4 sm:px-6 lg:px-9">
+                <div class="flex h-16 items-center gap-2 px-3 sm:h-[68px] sm:gap-3 sm:px-6 lg:px-9">
                     <button type="button" class="icon-btn -ml-1 lg:hidden" @click="sidebarOpen = true" aria-label="Buka menu">
                         <x-icon name="menu" />
                     </button>
@@ -281,13 +281,13 @@
                 </div>
             </header>
 
-            <main id="main-content" class="w-full flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:py-8">
+            <main id="main-content" class="w-full flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-9 lg:pb-8 lg:pt-8">
                 @include('partials.flash')
                 @yield('content')
             </main>
 
             <footer class="border-t border-[#e7eaf2] bg-white">
-                <div class="flex w-full flex-col gap-2 px-4 py-4 text-[10.5px] text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-9">
+                <div class="flex w-full flex-col gap-2 px-4 pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-[10.5px] text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-9 lg:pb-4">
                     <div class="flex items-center gap-2.5">
                         <span class="text-[13px] font-extrabold tracking-[-0.03em] text-brand-900">SIAP</span>
                         <span>&copy; {{ now()->year }} {{ org_name() }}</span>
@@ -297,6 +297,55 @@
             </footer>
         </div>
     </div>
+
+    <nav class="mobile-tabbar" aria-label="Navigasi utama">
+        <div class="mx-auto flex w-full max-w-lg">
+            <a href="{{ route('dashboard') }}" class="mobile-tab {{ request()->routeIs('dashboard') ? 'active' : '' }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                <x-icon name="dashboard" />
+                <span>Dasbor</span>
+            </a>
+
+            @php $requestsTabActive = request()->routeIs('requests.index', 'requests.show', 'requests.edit', 'requests.print-qr'); @endphp
+            <a href="{{ route('requests.index') }}" class="mobile-tab {{ $requestsTabActive ? 'active' : '' }}" @if($requestsTabActive) aria-current="page" @endif>
+                <x-icon name="file-text" />
+                <span>Pengajuan</span>
+            </a>
+
+            @if(auth()->user()->isApprover())
+                @php $tabPending = $topPending ?? 0; @endphp
+                <a href="{{ route('approvals.index') }}" class="mobile-tab {{ request()->routeIs('approvals.*') ? 'active' : '' }}" @if(request()->routeIs('approvals.*')) aria-current="page" @endif>
+                    <x-icon name="inbox" />
+                    <span>Persetujuan</span>
+                    @if($tabPending > 0)
+                        <span class="mobile-tab-badge">{{ $tabPending > 9 ? '9+' : $tabPending }}</span>
+                    @endif
+                </a>
+            @elseif(auth()->user()->hasPermission('create-request') || auth()->user()->isAdmin())
+                <a href="{{ route('requests.create') }}" class="mobile-tab {{ request()->routeIs('requests.create') ? 'active' : '' }}" @if(request()->routeIs('requests.create')) aria-current="page" @endif>
+                    <x-icon name="plus" />
+                    <span>Buat</span>
+                </a>
+            @else
+                <a href="{{ route('documents.approved') }}" class="mobile-tab {{ request()->routeIs('documents.approved') ? 'active' : '' }}" @if(request()->routeIs('documents.approved')) aria-current="page" @endif>
+                    <x-icon name="file-check" />
+                    <span>Arsip</span>
+                </a>
+            @endif
+
+            <a href="{{ route('notifications.index') }}" class="mobile-tab {{ request()->routeIs('notifications.*') ? 'active' : '' }}" @if(request()->routeIs('notifications.*')) aria-current="page" @endif>
+                <x-icon name="bell" />
+                <span>Notifikasi</span>
+                @if(($headerUnread ?? 0) > 0)
+                    <span class="mobile-tab-badge">{{ $headerUnread > 9 ? '9+' : $headerUnread }}</span>
+                @endif
+            </a>
+
+            <a href="{{ route('profile.edit') }}" class="mobile-tab {{ request()->routeIs('profile.*') ? 'active' : '' }}" @if(request()->routeIs('profile.*')) aria-current="page" @endif>
+                <x-icon name="user" />
+                <span>Profil</span>
+            </a>
+        </div>
+    </nav>
 
     @stack('modals')
     @stack('scripts')

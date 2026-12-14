@@ -30,4 +30,37 @@ class QrCodeServiceTest extends TestCase
         $this->assertGreaterThan(imagesx($image), imagesy($image)); // taller because of the name label
         imagedestroy($image);
     }
+
+    public function test_png_background_is_transparent(): void
+    {
+        $service = new QrCodeService;
+        $png = $service->png('https://siap.test/v/abc123', 10, 4, 'H', 'Dewi Lestari', 2.3, 0.4, 'DL');
+
+        $image = imagecreatefromstring($png);
+        $this->assertNotFalse($image);
+
+        $corner = imagecolorat($image, 1, 1);
+        $labelArea = imagecolorat($image, 1, imagesy($image) - 2);
+
+        $this->assertSame(127, ($corner >> 24) & 0x7F, 'PNG corner must be fully transparent.');
+        $this->assertSame(127, ($labelArea >> 24) & 0x7F, 'PNG area below the name must be transparent.');
+
+        imagedestroy($image);
+    }
+
+    public function test_jpg_background_stays_white(): void
+    {
+        $service = new QrCodeService;
+        $jpg = $service->jpg('https://siap.test/v/abc123', 10, 4, 'H', 'Dewi Lestari');
+
+        $image = imagecreatefromstring($jpg);
+        $this->assertNotFalse($image);
+
+        $corner = imagecolorat($image, 1, 1);
+        $this->assertSame(255, $corner & 0xFF);
+        $this->assertSame(255, ($corner >> 8) & 0xFF);
+        $this->assertSame(255, ($corner >> 16) & 0xFF);
+
+        imagedestroy($image);
+    }
 }

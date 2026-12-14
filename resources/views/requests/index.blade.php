@@ -22,9 +22,68 @@
         @endif
     </div>
 
-    <div class="mt-6 grid gap-4 xl:grid-cols-[280px_1fr]">
-        {{-- Sidebar filter/status --}}
-        <aside class="order-2 space-y-4 xl:order-1">
+    {{-- Mobile: status cepat + filter ringkas --}}
+    <div class="mt-5 xl:hidden">
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:-mx-6 sm:px-6 lg:-mx-9 lg:px-9">
+            <a href="{{ route('requests.index', $baseFilters) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[11px] font-bold transition {{ !request('status') ? 'border-brand-900 bg-brand-900 text-white' : 'border-[#e5e9f2] bg-white text-slate-600' }}">
+                Semua
+                <span class="rounded-full px-1.5 py-0.5 text-[9px] {{ !request('status') ? 'bg-white/15' : 'bg-[#f3f5fa] text-slate-400' }}">{{ $totalVisible }}</span>
+            </a>
+            @foreach(status_options() as $value => $label)
+                @php
+                    $active = request('status') === $value;
+                    $count = $statusCounts[$value] ?? 0;
+                    $short = ['pending'=>'Menunggu','approved'=>'Disetujui','rejected'=>'Ditolak','draft'=>'Draft','cancelled'=>'Dibatalkan','revoked'=>'Dicabut'][$value] ?? $label;
+                @endphp
+                <a href="{{ route('requests.index', array_merge($baseFilters, ['status' => $value])) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[11px] font-bold transition {{ $active ? 'border-brand-900 bg-brand-900 text-white' : 'border-[#e5e9f2] bg-white text-slate-600' }}">
+                    {{ $short }}
+                    <span class="rounded-full px-1.5 py-0.5 text-[9px] {{ $active ? 'bg-white/15' : 'bg-[#f3f5fa] text-slate-400' }}">{{ $count }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        <details class="group mt-3 overflow-hidden rounded-[16px] border border-[#e5e9f2] bg-white shadow-card">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5">
+                <span class="flex items-center gap-2 text-[11.5px] font-bold text-slate-600">
+                    <x-icon name="filter" class="h-4 w-4 text-slate-400" />
+                    Filter pencarian
+                    @if(request()->hasAny(['q', 'category', 'from', 'to']))
+                        <span class="badge badge-brand">Aktif</span>
+                    @endif
+                </span>
+                <x-icon name="chevron-down" class="h-4 w-4 text-slate-400 transition group-open:rotate-180" />
+            </summary>
+            <form action="{{ route('requests.index') }}" method="GET" class="space-y-3 border-t border-[#eef1f7] p-4">
+                @if(request('status'))
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                @endif
+                <div class="relative">
+                    <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari judul atau nomor dokumen..." class="input pl-10">
+                </div>
+                <select name="category" class="select">
+                    <option value="">Semua kategori</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}" @selected((string) request('category') === (string) $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" name="from" value="{{ request('from') }}" class="input" aria-label="Dari tanggal">
+                    <input type="date" name="to" value="{{ request('to') }}" class="input" aria-label="Sampai tanggal">
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="btn btn-primary flex-1">Terapkan</button>
+                    @if(request()->hasAny(['q', 'category', 'from', 'to']))
+                        <a href="{{ route('requests.index', request()->only('status')) }}" class="btn btn-secondary px-3" title="Reset"><x-icon name="refresh" /></a>
+                    @endif
+                </div>
+            </form>
+        </details>
+    </div>
+
+    <div class="mt-5 grid gap-4 xl:mt-6 xl:grid-cols-[280px_1fr]">
+        {{-- Sidebar filter/status (desktop) --}}
+        <aside class="order-2 hidden space-y-4 xl:order-1 xl:block">
             <div class="card overflow-hidden">
                 <div class="border-b border-[#eef1f7] px-4 py-3.5">
                     <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Status</div>

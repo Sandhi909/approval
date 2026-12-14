@@ -18,7 +18,7 @@
                     <div class="absolute -bottom-10 right-16 h-24 w-24 rounded-full border border-white/[0.08]"></div>
                 </div>
                 <div class="card-body !pt-0">
-                    <div class="-mt-8 flex items-end justify-between">
+                    <div class="relative z-10 -mt-8 flex items-end justify-between">
                         <x-avatar :user="auth()->user()" size="xl" ring="true" />
                         <span class="badge {{ auth()->user()->is_active ? 'badge-success' : 'badge-danger' }} mb-1">{{ auth()->user()->is_active ? 'Akun aktif' : 'Tidak aktif' }}</span>
                     </div>

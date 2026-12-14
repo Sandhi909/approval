@@ -38,7 +38,7 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             @if($canUpdate)
                 <a href="{{ route('requests.edit', $approvalRequest) }}" class="btn btn-secondary btn-sm"><x-icon name="edit" /> Ubah</a>
             @endif
@@ -53,11 +53,11 @@
                 <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'png']) }}" class="btn btn-secondary btn-sm"><x-icon name="download" /> QR PNG</a>
                 <a href="{{ route('verification.qr.download', ['token' => $approvalRequest->qrVerification->token, 'format' => 'jpg']) }}" class="btn btn-primary btn-sm"><x-icon name="download" /> QR JPG</a>
                 @if($approvalRequest->isApproved())
-                    <a href="{{ route('requests.print-qr', $approvalRequest) }}" class="btn btn-soft btn-sm"><x-icon name="printer" /> Print ke Keluar/Masuk</a>
+                    <a href="{{ route('requests.print-qr', $approvalRequest) }}" class="btn btn-soft btn-sm col-span-2 sm:col-span-1"><x-icon name="printer" /> Print ke Keluar/Masuk</a>
                 @endif
             @endif
             @if($canCancel)
-                <button type="button" class="icon-btn bg-white ring-1 ring-slate-200" title="Batalkan pengajuan" @click="$dispatch('open-cancel')"><x-icon name="ban" /></button>
+                <button type="button" class="btn btn-secondary btn-sm" @click="$dispatch('open-cancel')"><x-icon name="ban" /> Batalkan</button>
             @endif
             @if($canRevoke)
                 <button type="button" class="btn btn-danger-soft btn-sm" @click="$dispatch('open-revoke')"><x-icon name="shield-off" /> Cabut</button>
@@ -150,7 +150,7 @@
 
                     <div class="mt-5 rounded-xl border border-brand-100 bg-brand-50/50 px-4 py-3.5">
                         <div class="text-[9.5px] font-bold uppercase tracking-[0.12em] text-brand-500">Nominal pengajuan</div>
-                        <div class="mt-1 text-[24px] font-bold tracking-[-0.04em] text-brand-900">{{ $approvalRequest->amountFormatted() }}</div>
+                        <div class="mt-1 text-[21px] font-bold tracking-[-0.04em] text-brand-900 sm:text-[24px]">{{ $approvalRequest->amountFormatted() }}</div>
                     </div>
                 </div>
             </div>
@@ -280,7 +280,7 @@
                                     <div class="flex flex-col items-center text-center">
                                         <div class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400">QR Code persetujuan</div>
                                         <div class="qr-frame mt-3">
-                                            <img src="{{ $qrDataUri }}" alt="QR Code persetujuan dokumen" class="h-44 w-44">
+                                            <img src="{{ $qrDataUri }}" alt="QR Code persetujuan dokumen" class="h-40 w-40 sm:h-44 sm:w-44">
                                         </div>
                                     </div>
                                 </div>

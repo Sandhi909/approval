@@ -15,13 +15,13 @@
         <div class="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"></div>
         <div class="pointer-events-none absolute -right-4 top-10 h-48 w-48 rounded-full border border-white/[0.07]"></div>
 
-        <div class="relative z-10 grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:p-9">
+        <div class="relative z-10 grid gap-6 p-5 sm:gap-8 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:p-9">
             <div>
                 <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-azure-200">
                     <span class="h-1.5 w-1.5 rounded-full bg-azure-400"></span>
                     {{ now()->translatedFormat('l, d F Y') }}
                 </div>
-                <h1 class="mt-4 text-[28px] font-extrabold leading-[1.1] tracking-[-0.045em] text-white sm:text-[34px]">
+                <h1 class="mt-4 text-[26px] font-extrabold leading-[1.1] tracking-[-0.045em] text-white sm:text-[34px]">
                     {{ $greeting }},<br class="hidden sm:block"> {{ $firstName }}.
                 </h1>
                 <p class="mt-3 max-w-md text-[12.5px] leading-relaxed text-white/70">
@@ -36,13 +36,13 @@
 
                 <div class="mt-6 flex flex-wrap items-center gap-2.5">
                     @if(auth()->user()->hasPermission('create-request') || auth()->user()->isAdmin())
-                        <a href="{{ route('requests.create') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-bold text-brand-900 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition hover:bg-azure-50">
+                        <a href="{{ route('requests.create') }}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[12px] font-bold text-brand-900 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition hover:bg-azure-50 sm:flex-none">
                             <x-icon name="plus" class="h-4 w-4" />
                             Buat Pengajuan
                         </a>
                     @endif
                     @if(auth()->user()->isApprover())
-                        <a href="{{ route('approvals.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-white/[0.12]">
+                        <a href="{{ route('approvals.index') }}" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-white/[0.12] sm:flex-none">
                             <x-icon name="inbox" class="h-4 w-4" />
                             Tinjau Pengajuan
                             @if($pending > 0)
@@ -83,7 +83,10 @@
                         <span class="text-[9.5px] font-bold uppercase tracking-[0.1em] text-white/55">Nilai</span>
                         <x-icon name="wallet" class="h-4 w-4 text-azure-300" />
                     </div>
-                    <div class="mt-2.5 truncate text-[19px] font-extrabold leading-none tracking-[-0.04em] text-white" title="{{ format_rupiah($approvedAmount) }}">{{ format_rupiah($approvedAmount) }}</div>
+                    <div class="mt-2.5 truncate text-[19px] font-extrabold leading-none tracking-[-0.04em] text-white" title="{{ format_rupiah($approvedAmount) }}">
+                        <span class="sm:hidden">{{ format_rupiah_compact($approvedAmount) }}</span>
+                        <span class="hidden sm:inline">{{ format_rupiah($approvedAmount) }}</span>
+                    </div>
                     <div class="mt-1.5 text-[10px] text-white/55">Nilai disetujui</div>
                 </div>
             </div>
@@ -101,7 +104,7 @@
                 <span class="badge badge-neutral">{{ now()->subMonths(5)->translatedFormat('M') }} – {{ now()->translatedFormat('M Y') }}</span>
             </div>
             <div class="card-body pt-4">
-                <div class="h-[250px]"><canvas id="trendChart" aria-label="Grafik tren pengajuan"></canvas></div>
+                <div class="h-[220px] sm:h-[250px]"><canvas id="trendChart" aria-label="Grafik tren pengajuan"></canvas></div>
             </div>
         </div>
 

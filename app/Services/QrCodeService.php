@@ -10,16 +10,18 @@ class QrCodeService
 {
     /**
      * Generate a crisp PNG qr code without requiring the Imagick extension.
-     * An optional approval name is rendered below the code, and optional
-     * initials are printed inside a small white badge in the centre.
+     * The background is transparent so the code can be printed or overlaid
+     * directly on top of an existing form. An optional approval name is
+     * rendered below the code, and optional initials are printed inside a
+     * small white badge in the centre.
      */
     public function png(string $content, int $scale = 10, int $margin = 4, string $level = 'H', ?string $label = null, float $labelFontSizeMm = 2.3, float $labelOffsetMm = 0.4, ?string $initials = null): string
     {
-        $image = $this->render($content, $scale, $margin, $level);
+        $image = $this->render($content, $scale, $margin, $level, true);
         $blockPx = ($this->moduleCount($content, $level) + ($margin * 2)) * $scale;
 
         return $this->encodeImage(
-            $this->compose($image, $blockPx, $label, $this->resolveInitials($label, $initials), $labelFontSizeMm, $labelOffsetMm),
+            $this->compose($image, $blockPx, $label, $this->resolveInitials($label, $initials), $labelFontSizeMm, $labelOffsetMm, true),
             'png'
         );
     }
@@ -31,11 +33,11 @@ class QrCodeService
      */
     public function jpg(string $content, int $scale = 10, int $margin = 4, string $level = 'H', ?string $label = null, float $labelFontSizeMm = 2.3, float $labelOffsetMm = 0.4, ?string $initials = null, float $quality = 94): string
     {
-        $image = $this->render($content, $scale, $margin, $level);
+        $image = $this->render($content, $scale, $margin, $level, false);
         $blockPx = ($this->moduleCount($content, $level) + ($margin * 2)) * $scale;
 
         return $this->encodeImage(
-            $this->compose($image, $blockPx, $label, $this->resolveInitials($label, $initials), $labelFontSizeMm, $labelOffsetMm),
+            $this->compose($image, $blockPx, $label, $this->resolveInitials($label, $initials), $labelFontSizeMm, $labelOffsetMm, false),
             'jpg',
             $quality
         );
@@ -81,17 +83,15 @@ class QrCodeService
         return $first.$second;
     }
 
-    private function render(string $content, int $scale, int $margin, string $level): GdImage
+    private function render(string $content, int $scale, int $margin, string $level, bool $transparent): GdImage
     {
         $qr = Encoder::encode($content, $this->correctionLevel($level));
         $matrix = $qr->getMatrix();
         $moduleCount = $matrix->getWidth();
         $size = ($moduleCount + ($margin * 2)) * $scale;
 
-        $image = imagecreatetruecolor($size, $size);
-        $white = imagecolorallocate($image, 255, 255, 255);
+        $image = $this->createCanvas($size, $size, $transparent);
         $dark = imagecolorallocate($image, 0, 0, 0);
-        imagefilledrectangle($image, 0, 0, $size, $size, $white);
 
         for ($y = 0; $y < $moduleCount; $y++) {
             for ($x = 0; $x < $moduleCount; $x++) {
@@ -102,6 +102,29 @@ class QrCodeService
                 }
             }
         }
+
+        return $image;
+    }
+
+    /**
+     * Create a white (JPG) or fully transparent (PNG) GD canvas.
+     */
+    private function createCanvas(int $width, int $height, bool $transparent): GdImage
+    {
+        $image = imagecreatetruecolor($width, $height);
+
+        if (! $transparent) {
+            $white = imagecolorallocate($image, 255, 255, 255);
+            imagefilledrectangle($image, 0, 0, $width, $height, $white);
+
+            return $image;
+        }
+
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        $clear = imagecolorallocatealpha($image, 0, 0, 0, 127);
+        imagefilledrectangle($image, 0, 0, $width, $height, $clear);
+        imagealphablending($image, true);
 
         return $image;
     }
@@ -127,7 +150,7 @@ class QrCodeService
     /**
      * Draw the initials badge and, when provided, the name below the qr code.
      */
-    private function compose(GdImage $qr, int $blockPx, ?string $label, ?string $initials, float $labelFontSizeMm, float $labelOffsetMm): GdImage
+    private function compose(GdImage $qr, int $blockPx, ?string $label, ?string $initials, float $labelFontSizeMm, float $labelOffsetMm, bool $transparent): GdImage
     {
         if ($initials !== null) {
             $this->drawInitialsBadge($qr, $blockPx, $initials);
@@ -166,10 +189,8 @@ class QrCodeService
 
         $newHeight = (int) ceil($blockPx + $offsetPx + $textHeight + $offsetPx);
 
-        $image = imagecreatetruecolor($blockPx, $newHeight);
-        $white = imagecolorallocate($image, 255, 255, 255);
+        $image = $this->createCanvas($blockPx, $newHeight, $transparent);
         $dark = imagecolorallocate($image, 0, 0, 0);
-        imagefilledrectangle($image, 0, 0, $blockPx, $newHeight, $white);
 
         // Copy the complete QR image (not just one row) into the taller canvas.
         imagecopy($image, $qr, 0, 0, 0, 0, $blockPx, $blockPx);

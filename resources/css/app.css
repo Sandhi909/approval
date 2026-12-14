@@ -65,6 +65,15 @@
         text-rendering: optimizeLegibility;
     }
 
+    /* Guard against accidental sideways scrolling on phones without
+       breaking the sticky header the way overflow-x: hidden can. */
+    @media (max-width: 1023px) {
+        html,
+        body {
+            overflow-x: clip;
+        }
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -584,6 +593,97 @@
 
     .public-value {
         @apply mt-1 text-[13px] font-semibold leading-relaxed text-slate-700;
+    }
+
+    /* Tables and grids must be allowed to shrink on narrow screens.
+       Without this, long content silently widens the whole page. */
+    main .grid > * {
+        min-width: 0;
+    }
+
+    .card {
+        min-width: 0;
+    }
+
+    .detail-value,
+    .detail-label,
+    .table-title,
+    .public-value {
+        overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Mobile bottom tab bar */
+    .mobile-tabbar {
+        @apply fixed inset-x-0 bottom-0 z-40 border-t border-[#e5e9f2] bg-white/95 backdrop-blur-xl lg:hidden;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mobile-tab {
+        @apply relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[9.5px] font-semibold text-slate-400 transition active:bg-slate-50;
+    }
+
+    .mobile-tab svg {
+        @apply h-[21px] w-[21px];
+    }
+
+    .mobile-tab.active {
+        @apply text-azure-600;
+    }
+
+    .mobile-tab.active::before {
+        content: '';
+        @apply absolute left-1/2 top-0 h-[2.5px] w-8 -translate-x-1/2 rounded-b-full bg-azure-500;
+    }
+
+    .mobile-tab-badge {
+        @apply absolute right-[calc(50%-18px)] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-500 px-1 text-[8px] font-bold text-white ring-2 ring-white;
+    }
+
+    /* Mobile ergonomics */
+    @media (max-width: 639px) {
+        /* 16px prevents iOS Safari from zooming the viewport on focus. */
+        .input,
+        .select,
+        .textarea {
+            font-size: 16px;
+        }
+
+        .btn {
+            min-height: 42px;
+        }
+
+        .icon-btn {
+            height: 2.5rem;
+            width: 2.5rem;
+        }
+
+        .page-title {
+            text-size-adjust: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 
     .notice {

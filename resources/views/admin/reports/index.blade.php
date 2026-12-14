@@ -259,6 +259,14 @@
 
         const categoryCanvas = document.getElementById('categoryChart');
         if (categoryCanvas) {
+            // Category names are long, so phones get horizontal bars with
+            // truncated labels instead of overlapping vertical tick labels.
+            const compactChart = window.innerWidth < 640;
+            const truncate = (value) => {
+                const text = String(value);
+                return compactChart && text.length > 22 ? text.slice(0, 21) + '…' : text;
+            };
+
             new Chart(categoryCanvas, {
                 type: 'bar',
                 data: {
@@ -275,15 +283,19 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    indexAxis: compactChart ? 'y' : 'x',
                     plugins: {
                         legend: { display: false },
                         tooltip: {
                             backgroundColor: '#0b1e38', padding: 10, cornerRadius: 8, displayColors: false,
-                            callbacks: { label: (item) => ` ${item.parsed.y} pengajuan` }
+                            callbacks: { label: (item) => ` ${compactChart ? item.parsed.x : item.parsed.y} pengajuan` }
                         }
                     },
-                    scales: {
-                        x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9, weight: '600' }, maxRotation: 0, autoSkip: false } },
+                    scales: compactChart ? {
+                        x: { beginAtZero: true, ticks: { precision: 0, padding: 4 }, grid: { color: '#f1f5f9' }, border: { display: false } },
+                        y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9.5, weight: '600' }, autoSkip: false, callback: function (value) { return truncate(this.getLabelForValue(value)); } } }
+                    } : {
+                        x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9, weight: '600' }, maxRotation: 0, autoSkip: false, callback: function (value) { return truncate(this.getLabelForValue(value)); } } },
                         y: { beginAtZero: true, ticks: { precision: 0, padding: 8 }, grid: { color: '#f1f5f9' }, border: { display: false } }
                     }
                 }

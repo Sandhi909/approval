@@ -18,6 +18,38 @@ if (! function_exists('format_rupiah')) {
     }
 }
 
+if (! function_exists('format_rupiah_compact')) {
+    /**
+     * Compact Rupiah label for narrow screens, e.g. Rp 863,7 jt.
+     */
+    function format_rupiah_compact(float|int|string|null $amount): string
+    {
+        if ($amount === null || $amount === '') {
+            return '—';
+        }
+
+        $value = (float) $amount;
+        $absolute = abs($value);
+
+        [$divisor, $suffix] = match (true) {
+            $absolute >= 1_000_000_000_000 => [1_000_000_000_000, ' T'],
+            $absolute >= 1_000_000_000 => [1_000_000_000, ' M'],
+            $absolute >= 1_000_000 => [1_000_000, ' jt'],
+            $absolute >= 1_000 => [1_000, ' rb'],
+            default => [1, ''],
+        };
+
+        if ($divisor === 1) {
+            return format_rupiah($value);
+        }
+
+        $number = number_format($value / $divisor, 1, ',', '.');
+        $number = rtrim(rtrim($number, '0'), ',');
+
+        return 'Rp '.$number.$suffix;
+    }
+}
+
 if (! function_exists('org_name')) {
     function org_name(): string
     {
