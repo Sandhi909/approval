@@ -15,13 +15,13 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'flex items-center gap-2.5']) }}>
-    <div class="{{ $markSize }} relative flex shrink-0 items-center justify-center overflow-hidden bg-white {{ $isLight ? 'ring-1 ring-white/25' : 'ring-1 ring-brand-900/10' }} shadow-[0_8px_20px_-10px_rgba(11,30,56,0.45)]">
+    <div class="{{ $markSize }} relative flex shrink-0 items-center justify-center overflow-hidden">
         <img
             src="{{ asset('images/siap-icon.png') }}"
             alt=""
             aria-hidden="true"
             decoding="async"
-            class="h-full w-full scale-110 object-cover"
+            class="h-full w-full object-contain"
         >
     </div>
     @if($showText)
