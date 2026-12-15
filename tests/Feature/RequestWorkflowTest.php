@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppNotification;
 use App\Models\ApprovalRequest;
 use App\Models\ApprovalStep;
 use App\Models\QrVerification;
@@ -186,6 +187,19 @@ class RequestWorkflowTest extends DomainTestCase
             'user_id' => $approver->id,
             'action' => 'approved',
         ]);
+
+        // Catatan approver harus terbaca kembali dan tampil untuk pemohon.
+        $this->assertSame('Seluruh dokumen telah sesuai.', $fresh->approvalNote());
+        $this->assertStringContainsString(
+            'Seluruh dokumen telah sesuai.',
+            AppNotification::where('user_id', $requester->id)->where('type', 'request_approved')->value('message')
+        );
+
+        $this->actingAs($requester)
+            ->get(route('requests.show', $request))
+            ->assertOk()
+            ->assertSee('Catatan persetujuan')
+            ->assertSee('Seluruh dokumen telah sesuai.');
     }
 
     public function test_only_the_assigned_approver_can_decide(): void

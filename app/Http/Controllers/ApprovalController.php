@@ -27,7 +27,7 @@ class ApprovalController extends Controller
             'rejected' => (clone $base)->where('status', ApprovalStatus::Rejected->value)->count(),
         ];
 
-        $query = (clone $base)->with(['requester.department', 'category'])
+        $query = (clone $base)->with(['requester.department', 'category', 'steps'])
             ->search($request->string('q')->toString());
 
         if ($tab === 'history') {

@@ -234,7 +234,12 @@
                                     </div>
                                     <div class="mt-0.5 text-[10px] text-slate-400">{{ $event['actor'] ?? 'Sistem' }}</div>
                                     @if(!empty($event['notes']))
-                                        <div class="mt-2 rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2 text-[10.5px] leading-relaxed text-slate-500">{{ $event['notes'] }}</div>
+                                        <div class="mt-2 rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2 text-[10.5px] leading-relaxed text-slate-500">
+                                            @if($event['type'] === 'approved')
+                                                <span class="mb-0.5 block text-[8.5px] font-bold uppercase tracking-[0.1em] text-slate-400">Catatan persetujuan</span>
+                                            @endif
+                                            <span class="whitespace-pre-line break-words">{{ $event['notes'] }}</span>
+                                        </div>
                                     @endif
                                 </div>
                             </div>
@@ -273,6 +278,15 @@
                                 {{ $approvalRequest->approved_at?->translatedFormat('d F Y, H:i') }} WIB
                             </div>
                         </div>
+
+                        @if($approvalRequest->approvalNote())
+                            <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-3">
+                                <div class="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                                    <x-icon name="clipboard" class="h-3.5 w-3.5" /> Catatan persetujuan
+                                </div>
+                                <div class="mt-1.5 whitespace-pre-line break-words text-[12px] leading-relaxed text-slate-700">{{ $approvalRequest->approvalNote() }}</div>
+                            </div>
+                        @endif
 
                         @if($approvalRequest->qrVerification && $qrDataUri)
                             <div class="mt-5 border-t border-[#eef1f7] pt-5" x-data="{ withName: true }">

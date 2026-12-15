@@ -170,6 +170,27 @@ class ApprovalRequest extends Model
         });
     }
 
+    /**
+     * Catatan yang ditulis approver saat menyetujui pengajuan.
+     * Null bila approver tidak mengisi catatan (bukan teks default log).
+     */
+    public function approvalNote(): ?string
+    {
+        $stepNote = $this->steps->firstWhere('status', 'approved')?->notes;
+
+        if (is_string($stepNote) && trim($stepNote) !== '') {
+            return trim($stepNote);
+        }
+
+        $logNote = $this->logs->firstWhere('action', 'approved')?->notes;
+
+        if (is_string($logNote) && trim($logNote) !== '' && trim($logNote) !== 'Pengajuan disetujui.') {
+            return trim($logNote);
+        }
+
+        return null;
+    }
+
     public function timeline(): array
     {
         $items = [];
@@ -198,7 +219,7 @@ class ApprovalRequest extends Model
                 'actor' => $this->approver?->name,
                 'at' => $this->approved_at,
                 'type' => 'approved',
-                'notes' => $this->logs->firstWhere('action', 'approved')?->notes,
+                'notes' => $this->approvalNote(),
             ];
         }
 

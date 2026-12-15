@@ -124,13 +124,18 @@ class ApprovalService
                 'qr_token' => $token,
             ]);
 
+            $message = $approver->name.' menyetujui pengajuan "'.$request->title.'". QR Code persetujuan sudah tersedia dan dapat diunduh.';
+            if (is_string($notes) && trim($notes) !== '') {
+                $message .= ' Catatan: '.trim($notes);
+            }
+
             $this->notifications->notify(
                 $request->requester,
                 'request_approved',
                 'Pengajuan Anda telah disetujui',
-                $approver->name.' menyetujui pengajuan "'.$request->title.'". QR Code persetujuan sudah tersedia dan dapat diunduh.',
+                $message,
                 route('requests.show', $request),
-                ['request_id' => $request->id]
+                ['request_id' => $request->id, 'notes' => $notes]
             );
 
             return $request->fresh();

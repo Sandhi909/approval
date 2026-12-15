@@ -117,6 +117,12 @@
                                         <span class="h-1 w-1 rounded-full bg-slate-300"></span>
                                         <span class="font-mono">{{ $item->request_number }}</span>
                                     </div>
+                                    @if($tab === 'history' && $item->approvalNote())
+                                        <div class="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
+                                            <x-icon name="clipboard" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-300" />
+                                            <span class="line-clamp-2"><span class="font-semibold text-slate-600">Catatan:</span> {{ $item->approvalNote() }}</span>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
 
